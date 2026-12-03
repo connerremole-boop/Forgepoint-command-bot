@@ -1,5 +1,22 @@
 # Forgepoint Command Bot — Starter Deployment
 
+## Founder-only leadership permissions
+
+**Security requirement:** `#leadership` must be visible and writable only by the selected existing **Founder** (or **FPS Founder**) role, with the Forgepoint Command bot retained for management. **Jadon** must be explicitly denied channel access even if an unrelated role permits it. This is separate from the `FPS Command` and `FPS Team Leader` roles.
+
+**Critical Discord limitation:** The **server owner** and anyone with **Administrator** can always bypass channel permission overwrites. To exclude Jadon, remove Administrator from his roles if present. A member-specific explicit deny does override ordinary Founder/other role allows, but not Administrator.
+
+An **administrator** runs:
+
+1. `/lock_leadership founder:@Founder excluded:@Jadon confirm:false` — preview exact role and member; no changes.
+2. `/lock_leadership founder:@Founder excluded:@Jadon confirm:true` — restrict the *existing* `#leadership` channel, clear unrelated channel-level positive view/chat overrides, grant Founder and the bot, explicitly deny the selected member. It does not change roles, other channels, messages or category placement.
+3. Verify as a normal non-Founder and as a Founder in Discord's **View Server As Role** feature; verify the excluded member is not a server owner or Administrator.
+
+The bot must have **Manage Channels** and **Manage Roles** permissions. Changes apply **only after redeploying** the new GitHub code to Northflank and running the confirmed slash command; committing code alone does **not** change Discord. Existing channel permissions can also be fixed immediately via **Edit Channel → Permissions**, using @everyone deny View Channel, Founder allow View Channel, removing other role/member allow exceptions, and explicitly denying Jadon. Use a channel-specific unsynced override to avoid changing unrelated channels.
+
+The existing `/setup_readonly` policy now selects the unique Founder role for `#leadership` (instead of `FPS Command`) to avoid regranting Command posting during later policy refreshes. On multi-Founder-role ambiguity, resolve the naming before using `/setup_readonly`.
+
+
 **Status:** LIVE on Northflank (according to the successful Discord tests). The bot reads its data from the FPS Google Sheet and does not write to it. Currently deployed commands: `/setup_fps`, `/roster`, `/treasury`, `/shop`, `/reputation`, `/contracts`, and **`/publish_equipment`**. The current integration uses manual publication, not automatic background updates.
 
 ## Old Guys-aligned shop (weapon shortlist; Fridgy confirmation pending)
