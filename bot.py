@@ -134,10 +134,26 @@ async def setup_fps(interaction: discord.Interaction, confirm: bool = False):
                     overwrites[guild.me] = discord.PermissionOverwrite(send_messages=True, view_channel=True)
                 if category_name == "FPS COMMAND":
                     overwrites[guild.default_role] = discord.PermissionOverwrite(view_channel=False)
-                    command_role = discord.utils.get(guild.roles, name="FPS Command")
-                    if command_role:
-                        overwrites[command_role] = discord.PermissionOverwrite(view_channel=True, send_messages=True)
-                    overwrites[guild.me] = discord.PermissionOverwrite(view_channel=True, send_messages=True)
+                    if name == "leadership":
+                        # Fail closed if no Founder role exists yet; unlike the
+                        # treasury, leadership must not be granted to FPS Command.
+                        founder_roles = [
+                            r for r in guild.roles
+                            if r.name.casefold().strip() in ("founder", "fps founder")
+                        ]
+                        if len(founder_roles) == 1:
+                            overwrites[founder_roles[0]] = discord.PermissionOverwrite(
+                                view_channel=True, read_message_history=True, send_messages=True
+                            )
+                    else:
+                        command_role = discord.utils.get(guild.roles, name="FPS Command")
+                        if command_role:
+                            overwrites[command_role] = discord.PermissionOverwrite(
+                                view_channel=True, send_messages=True
+                            )
+                    overwrites[guild.me] = discord.PermissionOverwrite(
+                        view_channel=True, send_messages=True
+                    )
                 await guild.create_text_channel(name, category=category,
                                                 overwrites=overwrites, reason="FPS safe setup")
         rules_channel = discord.utils.get(guild.text_channels, name="rules")
