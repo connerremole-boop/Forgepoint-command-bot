@@ -462,6 +462,17 @@ register_readonly(
     guild_id=GUILD_ID,
 )
 
+# Founder-only leadership privacy; administrator preview and explicit confirmation.
+from fps_founder_lock import register_founder_lock
+
+register_founder_lock(
+    bot=bot,
+    is_admin=is_admin,
+    reply=answer,
+    guild_id=GUILD_ID,
+)
+
+
 # Private writable FPS team chats, scoped by the assigned team role.
 from fps_team_chats import register_team_chats
 
