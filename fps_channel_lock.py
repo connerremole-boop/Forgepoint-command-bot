@@ -28,7 +28,7 @@ TEAM_CHANNEL_ROLES = {
 }
 SPECIAL_CHANNEL_ROLES = {
     "company-treasury": ("FPS Command",),
-    "leadership": ("FPS Command",),
+    # Leadership is founder-only. The exact installed role is resolved below.
     # Forge Fires can post air-ground coordination in Operations.
     "operations": ("FPS Command", "FPS Team Leader", "FPS Command Support"),
 }
@@ -63,6 +63,14 @@ def is_excluded(channel):
 
 
 def proper_writers(channel):
+    if channel.name == "leadership":
+        # Keep later /setup_readonly runs from restoring FPS Command posting
+        # access. Fail safe if no uniquely identifiable Founder role exists.
+        found = [r for r in channel.guild.roles
+                 if r.name.casefold().strip() in ("founder", "fps founder")]
+        if len(found) == 1:
+            return (found[0].name,)
+        return ("Founder",)
     if channel.name in SPECIAL_CHANNEL_ROLES:
         return SPECIAL_CHANNEL_ROLES[channel.name]
     if channel.name in TEAM_CHANNEL_ROLES:
@@ -187,7 +195,7 @@ def register_readonly(bot, is_admin, reply, guild_id=0):
             "only write permissions are changed. Existing member-specific "
             "message allowances are removed so the proper roles control posting.\n"
             "Allowed writers: Command and Team Leaders generally; "
-            "only the section role + Command in each team chat; Command only in leadership/treasury.\n"
+            "only the section role + Command in team chats; Founder in leadership; Command in treasury.\n"
             "Team-chat visibility is set separately by /setup_team_chats.\n"
             "**Important:** Discord Administrators still bypass normal channel restrictions.\n\n"
         ).format(len(targets), len(skipped))
