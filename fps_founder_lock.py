@@ -89,7 +89,7 @@ def register_founder_lock(bot, is_admin, reply, guild_id=0):
             return await reply(interaction, "Only a Discord server administrator may lock #leadership.")
         if founder.name.casefold().strip() not in ALLOWED_FOUNDER_NAMES:
             return await reply(interaction, "Select your role named Founder or FPS Founder. Nothing changed.")
-        if founder.id == guild.default_role.id or excluded.id == guild.me.id:
+        if founder.id == guild.default_role.id or (guild.me and excluded.id == guild.me.id):
             return await reply(interaction, "Invalid Founder role or excluded member. Nothing changed.")
         channel = discord.utils.get(guild.text_channels, name="leadership")
         if channel is None:
@@ -104,19 +104,19 @@ def register_founder_lock(bot, is_admin, reply, guild_id=0):
 
         already_founder = founder in excluded.roles
         preview = (
-            "**FOUNDER-ONLY LEADERSHIP PREVIEW**\\n"
-            "Channel: {}\\nAllowed role: {} (ID {})\\n"
-            "Excluded account: {} (ID {})\\n"
+            "**FOUNDER-ONLY LEADERSHIP PREVIEW**\n"
+            "Channel: {}\nAllowed role: {} (ID {})\n"
+            "Excluded account: {} (ID {})\n"
             "Access: @everyone denied; unrelated role/member allows cleared; "
-            "Founder allowed; the selected member explicitly denied; bot retained.\\n"
-            "Excluded account currently has Founder: **{}**.\\n"
-            "Server owner and other Administrators always bypass this restriction.\\n"
+            "Founder allowed; the selected member explicitly denied; bot retained.\n"
+            "Excluded account currently has Founder: **{}**.\n"
+            "Server owner and other Administrators always bypass this restriction.\n"
             "No other channels, roles, or messages will be modified."
         ).format(channel.mention, founder.mention, founder.id,
                  discord.utils.escape_markdown(str(excluded)), excluded.id,
                  "yes (but the member-specific denial takes precedence)" if already_founder else "no")
         if not confirm:
-            return await reply(interaction, preview + "\\n\\nUse the same options with `confirm:true` to apply.")
+            return await reply(interaction, preview + "\n\nUse the same options with `confirm:true` to apply.")
 
         me = guild.me
         if me is None or not (me.guild_permissions.manage_channels and
